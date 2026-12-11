@@ -1,0 +1,16 @@
+{
+ "gpt2": {
+  "numpy_cpu": 135.7,
+  "metal_gpu": 175.9,
+  "identical_to_numpy": true,
+  "pytorch_mps": 128.6,
+  "pytorch_same_tokens": true
+ },
+ "gpt2-medium": {
+  "numpy_cpu": 56.7,
+  "metal_gpu": 106.9,
+  "identical_to_numpy": true,
+  "pytorch_mps": 78.3,
+  "pytorch_same_tokens": true
+ }
+}

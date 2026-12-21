@@ -4,6 +4,8 @@ GPT-2 running on the Apple M4 Pro GPU through GPU kernels I wrote myself in Meta
 Language, driven from Python through a ~100-line Objective-C runtime. No PyTorch, no MLX,
 no Metal wrapper libraries.
 
+**Write-up:** [Serving GPT-2 from scratch: continuous batching, and why speculative decoding needed a GPU kernel](https://huggingface.co/spaces/ANANT786/llm-serving-from-scratch) (Hugging Face).
+
 The project picks up where my [LLM serving engine](https://github.com/Anant-srivastav/llm-serving-engine)
 left off. There, speculative decoding (a small model guesses tokens, a big model checks
 several at once) was correct but **slower** on the CPU: with NumPy, checking 7 tokens

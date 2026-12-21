@@ -18,7 +18,8 @@ Measured on an Apple M4 Pro (20-core GPU), float32 throughout. **Other heavy job
 run and a training run) were running on the same Mac during the final measurements.** To
 limit their effect, every speed is the fastest of several runs: other programs can only slow
 a run down, so the fastest run is the least disturbed. Absolute numbers on an idle machine
-are higher; comparisons were always measured under the same conditions.
+are higher. Every GPU comparison (and the decode table) was measured in one session under the
+same conditions; the CPU columns come from the serving engine's earlier run.
 
 ### The core result: checking several tokens now costs about the same as one
 
@@ -48,10 +49,13 @@ benchmark from the serving engine.
 | 6 | 59.6% | 4.49 | 0.73x | **1.14x** |
 | 8 | 51.4% | 5.02 | 0.74x | 0.95x |
 
-Speed-up over GPT-2 medium alone, measured the same way. In the three runs where k = 3 was not
+Speed-up over GPT-2 medium alone, measured the same way. The speed-ups are relative to GPT-2 medium
+alone in the same loaded session (62.5 tok/s); absolute speeds in this run are depressed, so
+compare ratios, not tok/s. In the three runs where k = 3 was not
 stalled by other jobs, it measured between 1.27x and 1.47x. With sampling (temperature 0.8, k = 2): 1.19x, 67% of
 guesses accepted. A simple model from the measured pass costs (k draft steps plus one
-target pass, divided by tokens per pass) predicts about 1.5x at k = 3, so the measured
+target pass, divided by tokens per pass) predicts about 1.3-1.5x at k = 3 (1.3x from this run's measured speeds, 1.5x using
+GPU-only draft time), so the measured
 values are in the expected range; the gap is the load from other jobs and Python overhead.
 
 ![Pass cost by tokens, CPU vs GPU, and speculative decoding speed-up by k](assets/speculative.png)
@@ -67,7 +71,8 @@ Greedy, 3 prompts x 64 tokens, fastest of 3 runs. All three produce **identical 
 
 Be careful with the PyTorch comparison: its number includes Hugging Face's `generate()` loop,
 which does a lot of Python work per token, so it measures more than PyTorch's GPU kernels.
-It does show that a hand-written engine for one model can beat a general framework here.
+It shows this engine beats PyTorch + Hugging Face `generate()` end to end; it does not show
+that these kernels beat PyTorch's MPS kernels.
 
 ### Matmul kernel: memory bandwidth and cost by row count
 
@@ -134,7 +139,8 @@ that would read and write the whole activation again.
 
 ### Speculative decoding
 
-[speculative.py](speculative.py) is copied unchanged from the serving engine: the draft
+[speculative.py](speculative.py) reuses the serving engine's speculative decoding function unchanged
+(only its paged-cache wrapper was removed): the draft
 proposes k tokens, the target scores them all in one pass, and each guess is accepted with
 probability `min(1, q/p)`, with rejected guesses replaced from `max(0, q - p)`. This makes
 the output follow the target model's distribution exactly, and with greedy decoding it is
@@ -221,7 +227,7 @@ how it was found. The most instructive:
   matmul kernel here was built around the opposite property, reading each weight once for
   up to 8 rows, and that is what made the same algorithm pay off.
 - **Measure before optimizing.** A "14 ms of Python overhead" turned out to be first-run
-  cost; the planned fix would have saved nothing.
-- **Benchmarks on a shared machine need a method.** Timings swung by up to 6x while other
+  cost; the planned fix could have saved at most 0.5 ms.
+- **Benchmarks on a shared machine need a method.** Timings swung by 6-9x while other
   jobs ran. Taking the fastest of several runs, measuring every compared setting the same way,
   and sanity-checking results against known clean numbers made them usable.

@@ -22,7 +22,8 @@ token for token, to decoding with the target alone.
 After each round, the keys and values that both models computed for rejected guesses are
 simply forgotten: rolling back means lowering n_cached.
 
-Copied unchanged from llm-serving-engine. target and draft can be any objects with
+The speculative_generate function is copied unchanged from llm-serving-engine
+(its paged-cache wrapper was removed). target and draft can be any objects with
 logits(ids, all_logits), rollback(n), reset() and n_ctx, here metal.gpt2_gpu.GPUGPT2.
 """
 

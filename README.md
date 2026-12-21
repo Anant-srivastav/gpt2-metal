@@ -233,3 +233,7 @@ how it was found. The most instructive:
 - **Benchmarks on a shared machine need a method.** Timings swung by 6-9x while other
   jobs ran. Taking the fastest of several runs, measuring every compared setting the same way,
   and sanity-checking results against known clean numbers made them usable.
+
+## License
+
+MIT, see [LICENSE](LICENSE). The GPT-2 weights (downloaded separately) are OpenAI's, also MIT.
